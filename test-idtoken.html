@@ -1,1 +1,85 @@
-const LIFF_ID = "2010214347-IckXA3a3";
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Connect — ID Token Test</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      background: #fff3cd;
+    }
+    h2 { color: #b45309; }
+    .warning {
+      color: #b91c1c;
+      font-weight: bold;
+    }
+    #tokenBox {
+      display: none;
+      margin-top: 15px;
+      padding: 12px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      word-break: break-all;
+      font-size: 12px;
+    }
+    button {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2>HR Connect — TEST ONLY</h2>
+  <p class="warning">ห้ามส่ง ID Token ในแชทหรือถ่ายภาพหน้าจอที่เห็น Token</p>
+
+  <div id="status">กำลังเชื่อมต่อ LIFF...</div>
+  <div id="tokenBox"></div>
+  <button id="copyBtn">คัดลอก ID Token</button>
+
+  <script>
+    const LIFF_ID = "2010214347-IckXA3a3";
+
+    async function main() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+
+        if (!liff.isLoggedIn()) {
+          liff.login();
+          return;
+        }
+
+        const idToken = liff.getIDToken();
+
+        if (!idToken) {
+          throw new Error("ไม่พบ ID Token");
+        }
+
+        document.getElementById("status").textContent =
+          "สำเร็จ — กดปุ่มเพื่อคัดลอก ID Token";
+
+        const tokenBox = document.getElementById("tokenBox");
+        tokenBox.style.display = "block";
+        tokenBox.textContent = idToken;
+
+        const copyBtn = document.getElementById("copyBtn");
+        copyBtn.style.display = "inline-block";
+
+        copyBtn.onclick = async () => {
+          await navigator.clipboard.writeText(idToken);
+          copyBtn.textContent = "คัดลอกแล้ว ✓";
+        };
+      } catch (error) {
+        document.getElementById("status").textContent =
+          "เกิดข้อผิดพลาด: " + error.message;
+      }
+    }
+
+    main();
+  </script>
+</body>
+</html>
